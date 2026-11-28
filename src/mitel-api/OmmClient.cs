@@ -89,6 +89,22 @@ namespace mitelapi
             var response = await SendAsync<CreatePPUser, CreatePPUserResp>(request, cancellationToken).ConfigureAwait(false);
             return response.User;
         }
+        
+        public async Task<CreateFixedPPResp> CreateFixedPPAsync(PPDevType pp, PPUserType user, CancellationToken cancellationToken)
+        {
+            var request = new CreateFixedPP() {
+                PortablePart = pp,
+                User = user 
+            };
+
+            if (request.User.Pin != null)
+                request.User.Pin = PPUserType.EncryptData(_modulus, _exponent, request.User.Pin);
+            if (request.User.SipPw != null)
+                request.User.SipPw = PPUserType.EncryptData(_modulus, _exponent, request.User.SipPw);
+                
+            var response = await SendAsync<CreateFixedPP, CreateFixedPPResp>(request, cancellationToken).ConfigureAwait(false);
+            return response;
+        }
 
         public async Task<SetPPResp> SetPPAsync(PPDevType pp, PPUserType user, CancellationToken cancellationToken)
         {
